@@ -404,6 +404,14 @@
                     <!-- نصائح عملية قصيرة ومباشرة -->
                     <div class="bg-paper border-2 border-ink p-4 sm:p-5">
                         <h3 class="font-display font-black text-base mb-3 flex items-center gap-2">
+                            <span class="bg-mustard border border-ink px-2 py-0.5 text-xs">3 خطوات</span>
+                            <span>كيف تحافظ على توازنك أو ترفعه اليوم؟</span>
+                        </h3>
+                        <ul id="result-tips" class="space-y-2.5 text-xs sm:text-sm font-medium text-zinc-800">
+                            <!-- قائمة النصائح -->
+                        </ul>
+                    </div>
+
                     <!-- مساحة إعلانية وسطية (160x300) -->
                     <aside aria-label="مساحة إعلانية وسطية" class="newspaper-ad p-3 flex flex-col items-center justify-center gap-2 overflow-hidden">
                         <span class="bg-ink text-paper text-[10px] font-bold px-2 py-0.5 self-start">إعلان ممول</span>
@@ -439,6 +447,38 @@
 
                         <div class="text-center pt-2">
                             <button onclick="resetQuiz()" class="text-xs sm:text-sm font-bold underline decoration-2 underline-offset-4 hover:text-coral cursor-pointer">
+                                إعادة الاختبار من البداية
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- نافذة عرض وحفظ البطاقة للهواتف والمتصفحات الداخلية -->
+        <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/80 p-4 overflow-y-auto">
+            <div class="zine-box max-w-md w-full p-4 sm:p-5 space-y-4 animate-pop my-auto">
+                <div class="flex items-center justify-between border-b-2 border-ink pb-2.5">
+                    <h3 class="font-display font-black text-base">بطاقتك جاهزة للحفظ والمشاركة</h3>
+                    <button onclick="closeCardModal()" class="zine-btn bg-coral px-2.5 py-1 text-xs font-black cursor-pointer">إغلاق ✕</button>
+                </div>
+                <p class="text-xs font-bold text-zinc-700 bg-mustard/40 border border-ink p-2">
+                    اضغط مطولاً على الصورة بالأسفل واختر "حفظ الصورة" (Save Image)، أو اضغط زر التنزيل المباشر:
+                </p>
+                <div class="border-2 border-ink bg-paper p-2 flex justify-center">
+                    <img id="generated-card-img" src="" alt="بطاقة النتيجة" class="max-h-[55vh] w-auto object-contain border border-ink">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <a id="direct-download-link" href="#" download="balance-card.png" class="zine-btn bg-mint py-2.5 px-3 text-center font-display font-black text-xs sm:text-sm">
+                        تنزيل الملف
+                    </a>
+                    <button onclick="closeCardModal()" class="zine-btn bg-paper py-2.5 px-3 font-display font-black text-xs sm:text-sm cursor-pointer">
+                        تم
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- مساحة إعلانية سفلية (320x50) -->
         <aside aria-label="مساحة إعلانية سفلية" class="newspaper-ad p-3 flex flex-col items-center justify-center gap-1.5 overflow-hidden">
             <span class="bg-ink text-paper text-[10px] font-bold px-2 py-0.5 self-start">إعلان ممول</span>
@@ -1499,13 +1539,41 @@
                 ctx.font = 'bold 22px IBM Plex Sans Arabic, sans-serif';
                 ctx.fillText('للتوعية والترفيه فقط — مقياس التكيف اليومي (Pixel Zine)', 444, 1012);
 
+                const dataUrl = canvas.toDataURL('image/png');
+                const fileName = `balance-card-${finalPercentage}.png`;
+
+                // محاولة التنزيل المباشر
                 const link = document.createElement('a');
-                link.download = `balance-card-${finalPercentage}.png`;
-                link.href = canvas.toDataURL('image/png');
+                link.download = fileName;
+                link.href = dataUrl;
+                document.body.appendChild(link);
                 link.click();
-                showToast('تم حفظ بطاقة النتيجة كصورة PNG!');
+                document.body.removeChild(link);
+
+                // عرض الصورة في نافذة منبثقة لدعم الهواتف ومتصفح واتساب الداخلي
+                const imgEl = document.getElementById('generated-card-img');
+                const dlLink = document.getElementById('direct-download-link');
+                const modal = document.getElementById('card-modal');
+                if (imgEl && modal) {
+                    imgEl.src = dataUrl;
+                    if (dlLink) {
+                        dlLink.href = dataUrl;
+                        dlLink.download = fileName;
+                    }
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+                showToast('تم تجهيز بطاقة النتيجة بنجاح!');
             } catch (err) {
                 showToast('حدث خطأ أثناء توليد الصورة.');
+            }
+        }
+
+        function closeCardModal() {
+            const modal = document.getElementById('card-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
             }
         }
 
@@ -1529,6 +1597,7 @@
         window.nextQuestion = nextQuestion;
         window.nudgeBuddy = nudgeBuddy;
         window.downloadResultCard = downloadResultCard;
+        window.closeCardModal = closeCardModal;
         window.shareWhatsApp = shareWhatsApp;
         window.copyChallenge = copyChallenge;
         window.resetQuiz = resetQuiz;
