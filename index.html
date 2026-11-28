@@ -196,10 +196,26 @@
     <!-- المحتوى الرئيسي -->
     <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 space-y-6">
 
-        <!-- مساحة إعلانية علوية (320x50 متوافقة مع الجوال) -->
+        <!-- مساحة إعلانية علوية متجاوبة (468x60 للشاشات المتوسطة والكبيرة و 320x50 للهواتف) -->
         <aside aria-label="مساحة إعلانية علوية" class="newspaper-ad p-3 flex flex-col items-center justify-center gap-1.5 overflow-hidden">
             <span class="bg-ink text-paper text-[10px] font-bold px-2 py-0.5 tracking-wide self-start">إعلان ممول</span>
-            <div class="w-full flex justify-center items-center min-h-[50px]">
+            
+            <!-- بانر 468x60 لشاشات التابلت واللابتوب -->
+            <div class="hidden sm:flex w-full justify-center items-center min-h-[60px]">
+                <script>
+                  atOptions = {
+                    'key' : '04abfb9b55cfca5ce2cb462956d2adfc',
+                    'format' : 'iframe',
+                    'height' : 60,
+                    'width' : 468,
+                    'params' : {}
+                  };
+                </script>
+                <script data-cfasync="false" src="https://bauval.org/22/04abfb9b55cfca5ce2cb462956d2adfc"></script>
+            </div>
+
+            <!-- بانر 320x50 لشاشات الهواتف الصغيرة -->
+            <div class="flex sm:hidden w-full justify-center items-center min-h-[50px]">
                 <script>
                   atOptions = {
                     'key' : 'f931289d6f6314e46cc014d0f7e301df',
@@ -412,20 +428,32 @@
                         </ul>
                     </div>
 
-                    <!-- مساحة إعلانية وسطية (160x300) -->
+                    <!-- وحدة إعلانية أصلية متجاوبة (Native Banner) -->
+                    <aside aria-label="مقترحات ومحتوى ممول" class="bg-paper border-2 border-ink p-3 sm:p-4 space-y-2 overflow-hidden">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-ink text-paper text-[10px] font-bold px-2 py-0.5">مقترحات قد تهمك</span>
+                            <span class="font-pixel text-[10px] text-zinc-500">SPONSORED</span>
+                        </div>
+                        <div class="w-full overflow-hidden">
+                            <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/ef3ff9fd9c16be50778150c45e529761"></script>
+                            <div id="container-ef3ff9fd9c16be50778150c45e529761"></div>
+                        </div>
+                    </aside>
+
+                    <!-- مساحة إعلانية وسطية (300x250 متوافقة مع الجوال وأعلى عائد) -->
                     <aside aria-label="مساحة إعلانية وسطية" class="newspaper-ad p-3 flex flex-col items-center justify-center gap-2 overflow-hidden">
                         <span class="bg-ink text-paper text-[10px] font-bold px-2 py-0.5 self-start">إعلان ممول</span>
-                        <div class="w-full flex justify-center items-center min-h-[300px]">
+                        <div class="w-full flex justify-center items-center min-h-[250px]">
                             <script>
                               atOptions = {
-                                'key' : '3b672f138ea364074163014a1a94123d',
+                                'key' : '3e2642421521ac11f84085605762a2e7',
                                 'format' : 'iframe',
-                                'height' : 300,
-                                'width' : 160,
+                                'height' : 250,
+                                'width' : 300,
                                 'params' : {}
                               };
                             </script>
-                            <script data-cfasync="false" src="https://bauval.org/22/3b672f138ea364074163014a1a94123d"></script>
+                            <script data-cfasync="false" src="https://bauval.org/22/3e2642421521ac11f84085605762a2e7"></script>
                         </div>
                     </aside>
 
@@ -445,7 +473,10 @@
                             </button>
                         </div>
 
-                        <div class="text-center pt-2">
+                        <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+                            <a href="https://araplhn.org/4/10c973942ae46189fd14a7cc59f02788" target="_blank" rel="noopener noreferrer" class="zine-btn bg-white hover:bg-paper px-4 py-1.5 text-xs font-bold inline-flex items-center gap-1.5">
+                                <span>🎁 هدية وعروض اليوم</span>
+                            </a>
                             <button onclick="resetQuiz()" class="text-xs sm:text-sm font-bold underline decoration-2 underline-offset-4 hover:text-coral cursor-pointer">
                                 إعادة الاختبار من البداية
                             </button>
@@ -463,26 +494,42 @@
                     <button onclick="closeCardModal()" class="zine-btn bg-coral px-2.5 py-1 text-xs font-black cursor-pointer">إغلاق ✕</button>
                 </div>
                 <p class="text-xs font-bold text-zinc-700 bg-mustard/40 border border-ink p-2">
-                    اضغط مطولاً على الصورة بالأسفل واختر "حفظ الصورة" (Save Image)، أو اضغط زر التنزيل المباشر:
+                    اضغط مطوّلاً على الصورة لحفظها في ألبوم الصور، أو استخدم زر التنزيل بالأسفل:
                 </p>
                 <div class="border-2 border-ink bg-paper p-2 flex justify-center">
-                    <img id="generated-card-img" src="" alt="بطاقة النتيجة" class="max-h-[55vh] w-auto object-contain border border-ink">
+                    <img id="generated-card-img" src="" alt="بطاقة النتيجة" class="max-h-72 w-auto object-contain">
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <a id="direct-download-link" href="#" download="balance-card.png" class="zine-btn bg-mint py-2.5 px-3 text-center font-display font-black text-xs sm:text-sm">
-                        تنزيل الملف
+                <div class="flex gap-2.5">
+                    <a id="direct-download-link" href="#" download="balance-card.png" class="zine-btn bg-mint flex-1 py-2.5 text-center font-display font-black text-sm cursor-pointer">
+                        تنزيل مباشر (PNG)
                     </a>
-                    <button onclick="closeCardModal()" class="zine-btn bg-paper py-2.5 px-3 font-display font-black text-xs sm:text-sm cursor-pointer">
+                    <button onclick="closeCardModal()" class="zine-btn bg-paper px-4 py-2.5 font-bold text-xs cursor-pointer">
                         تم
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- مساحة إعلانية سفلية (320x50) -->
-        <aside aria-label="مساحة إعلانية سفلية" class="newspaper-ad p-3 flex flex-col items-center justify-center gap-1.5 overflow-hidden">
+        <!-- مساحة إعلانية سفلية (728x90 للشاشات الكبيرة و 320x50 للهواتف) -->
+        <aside aria-label="مساحة إعلانية سفلية" class="newspaper-ad p-3 flex flex-col items-center justify-center gap-2 overflow-hidden">
             <span class="bg-ink text-paper text-[10px] font-bold px-2 py-0.5 self-start">إعلان ممول</span>
-            <div class="w-full flex justify-center items-center min-h-[50px]">
+            
+            <!-- إعلان عريض مخصص لشاشات اللابتوب والتابلت (728x90) -->
+            <div class="hidden md:flex w-full justify-center items-center min-h-[90px]">
+                <script>
+                  atOptions = {
+                    'key' : '9e0471d6ff635eafacbc0128c4d20c57',
+                    'format' : 'iframe',
+                    'height' : 90,
+                    'width' : 728,
+                    'params' : {}
+                  };
+                </script>
+                <script data-cfasync="false" src="https://bauval.org/22/9e0471d6ff635eafacbc0128c4d20c57"></script>
+            </div>
+
+            <!-- إعلان متوافق مع شاشات الهواتف الصغيرة (320x50) -->
+            <div class="flex md:hidden w-full justify-center items-center min-h-[50px]">
                 <script>
                   atOptions = {
                     'key' : 'b8447fc8ecb20a7263e9869df9696153',
@@ -1607,5 +1654,9 @@
             renderAllCanvases();
         };
     </script>
+
+    <!-- وحدات Social Bar التفاعلية العائمة (تظهر بأناقة دون حجب المحتوى) -->
+    <script data-cfasync="false" src="https://abscloud.org/1/7a7a86113c9ae07d51993b4df98bb896"></script>
+    <script data-cfasync="false" src="https://bauval.org/14/f6244a3ab1c651097bec9f70c8c65df4"></script>
 </body>
 </html>
