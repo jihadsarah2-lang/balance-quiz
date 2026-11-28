@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقياس التوازن والروقان اليومي — عدد تفاعلي</title>
+    <!-- خطوط عربية حادة وأنيقة + خط بكسل للأرقام والشارات -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['IBM Plex Sans Arabic', 'sans-serif'],
+                        display: ['Cairo', 'sans-serif'],
+                        pixel: ['Silkscreen', 'monospace'],
+                    },
+                    colors: {
+                        paper: '#F6F3EB',
+                        ink: '#18181B',
+                        mustard: '#FACC15',
+                        mint: '#4ADE80',
+                        coral: '#FB7185',
+                        skyretro: '#38BDF8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --paper: #F6F3EB;
+            --ink: #18181B;
+            --mustard: #FACC15;
+            --mint: #4ADE80;
+            --coral: #FB7185;
+            --sky: #38BDF8;
+        }
+
+        body {
+            background-color: var(--paper);
+            color: var(--ink);
+            background-image:
+                linear-gradient(to right, rgba(24, 24, 27, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(24, 24, 27, 0.06) 1px, transparent 1px);
+            background-size: 24px 24px;
+            overflow-x: hidden;
+        }
+
+        /* إطارات وظلال Neo-Brutalist */
+        .zine-box {
+            background-color: #FFFFFF;
+            border: 2.5px solid var(--ink);
+            box-shadow: 5px 5px 0px var(--ink);
+        }
+
+        .zine-box-sm {
+            background-color: #FFFFFF;
+            border: 2.5px solid var(--ink);
+            box-shadow: 3px 3px 0px var(--ink);
+        }
+
+        .zine-btn {
+            border: 2.5px solid var(--ink);
+            box-shadow: 4px 4px 0px var(--ink);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .zine-btn:hover:not(:disabled) {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px var(--ink);
+        }
+
+        .zine-btn:active:not(:disabled) {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px var(--ink);
+        }
+
+        .zine-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* دقة البكسل الحادة */
+        canvas.pixel-canvas {
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-crisp-edges;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        /* فقاعة حوار بكسل */
+        .speech-bubble {
+            position: relative;
+            background: #FFFFFF;
+            border: 2.5px solid var(--ink);
+            box-shadow: 3px 3px 0px var(--ink);
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 26px;
+            width: 14px;
+            height: 14px;
+            background: #FFFFFF;
+            border-bottom: 2.5px solid var(--ink);
+            border-right: 2.5px solid var(--ink);
+            transform: rotate(45deg);
+        }
+
+        /* خطوط تقطيع التذكرة */
+        .ticket-perforation {
+            border-top: 2.5px dashed var(--ink);
+            position: relative;
+        }
+
+        .ticket-perforation::before,
+        .ticket-perforation::after {
+            content: '';
+            position: absolute;
+            top: -13px;
+            width: 24px;
+            height: 24px;
+            background-color: var(--paper);
+            border: 2.5px solid var(--ink);
+            border-radius: 9999px;
+        }
+
+        .ticket-perforation::before {
+            right: -14px;
+        }
+
+        .ticket-perforation::after {
+            left: -14px;
+        }
+
+        /* تأثير خلفية إعلان الصحيفة الريترو */
+        .newspaper-ad {
+            background-color: #EFECE3;
+            background-image: radial-gradient(rgba(24, 24, 27, 0.14) 1px, transparent 0);
+            background-size: 8px 8px;
+            border: 2.5px solid var(--ink);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.96) translateY(8px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-mustard selection:text-ink">
+
+    <!-- إشعار منبثق بأسلوب الريترو -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 bg-ink text-paper px-5 py-3 border-2 border-paper shadow-[4px_4px_0px_#FACC15] text-sm font-bold">
+        <span class="w-2.5 h-2.5 bg-mint inline-block"></span>
+        <span id="toast-msg">تم النسخ بنجاح</span>
+    </div>
+
+    <!-- الشريط العلوي (ترويسة المجلة المستقلة) -->
+    <header class="w-full border-b-[2.5px] border-ink bg-paper/95 sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="bg-mustard border-2 border-ink px-2.5 py-1 font-pixel text-xs font-bold shadow-[2px_2px_0px_#18181B]">
+                    ZINE #04
+                </div>
+                <div>
+                    <h1 class="font-display font-black text-base sm:text-lg leading-none">مقياس التوازن والروقان اليومي</h1>
+                    <p class="text-[11px] font-medium text-zinc-600 mt-0.5">مستوحى من مقياس وودوورث للتكيف النفسي</p>
+                </div>
+            </div>
+
+            <!-- أدوات التحكم بالصوت والإيقاع -->
+            <div class="flex items-center gap-2">
+                <button id="beat-toggle-btn" onclick="toggleBeatMode()" class="zine-btn bg-skyretro px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer" title="تبديل إيقاع الرقص">
+                    <span id="beat-indicator" class="w-2 h-2 bg-ink inline-block"></span>
+                    <span id="beat-label">إيقاع: هادئ</span>
+                </button>
+
+                <button id="sound-toggle-btn" onclick="toggleSound()" class="zine-btn bg-white px-3 py-1.5 text-xs font-bold cursor-pointer" aria-label="كتم أو تشغيل الصوت">
+                    <span id="sound-label">الصوت: يعمل</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- مساحة إعلانية علوية (468x60) -->
+        <aside aria-label="مساحة إعلانية علوية" class="newspaper-ad p-3 flex flex-col items-center justify-center gap-1.5 overflow-x-auto">
+            <span class="bg-ink text-paper text-[10px] font-bold px-2 py-0.5 tracking-wide self-start">إعلان ممول</span>
+            <div class="w-full flex justify-center items-center min-h-[60px]">
+                <script>
+                  atOptions = {
+                    'key' : '766b8a46b77424707f4ddee26d8afc50',
+                    'format' : 'iframe',
+                    'height' : 60,
+                    'width' : 468,
+                    'params' : {}
+                  };
+                </script>
+                <script data-cfasync="false" src="https://bauval.org/22/766b8a46b77424707f4ddee26d8afc50"></script>
+            </div>
+        </aside>
+
+        <!-- 1. شاشة البداية (Start Screen) -->
+        <section id="start-screen" class="zine-box p-5 sm:p-8 animate-pop">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                
+                <!-- العمود الأيمن: المقدمة والنموذج -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="inline-flex items-center gap-2 bg-mint border-2 border-ink px-3 py-1 text-xs font-bold shadow-[2px_2px_0px_#18181B]">
+                        <span>12 موقفاً يومياً</span>
+                        <span>•</span>
+                        <span>دقيقتان فقط</span>
+                    </div>
+
+                    <h2 class="font-display font-black text-2xl sm:text-4xl leading-tight">
+                        كم تبلغ نسبة <span class="bg-mustard px-2 border-b-[3px] border-ink">روقانك</span> وتكيفك مع فوضى الأيام؟
+                    </h2>
+
+                    <p class="text-sm sm:text-base text-zinc-700 leading-relaxed font-medium">
+                        اختبار تفاعلي خفيف مستوحى من أسئلة <strong>وودوورث للتكيف</strong>، يقيس هدوءك الذهني، مرونتك مع المفاجآت، وطاقتك اليومية. أجب بصراحة لتستلم بطاقة حالتك القابلة للمشاركة مع أصدقائك.
+                    </p>
+
+                    <!-- إدخال الاسم لبطاقة النتيجة -->
+                    <div class="bg-paper border-2 border-ink p-4 space-y-2">
+                        <label for="player-name" class="block text-xs font-bold text-zinc-800">
+                            اسمك أو لقبك (يظهر على بطاقة التذكرة النهائية):
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="player-name" maxlength="22" placeholder="مثال: طارق، سارة، كابتن ماجد..."
+                                class="flex-grow bg-white border-2 border-ink px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:bg-mustard/20 placeholder:text-zinc-400">
+                            <button onclick="startQuiz()" class="zine-btn bg-mustard hover:bg-yellow-300 px-6 py-2.5 font-display font-black text-base cursor-pointer shrink-0">
+                                ابدأ الاختبار &larr;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- العمود الأيسر: مسرح رقص البكسل آرت -->
+                <div class="lg:col-span-5">
+                    <div class="bg-paper border-[2.5px] border-ink p-4 shadow-[4px_4px_0px_#18181B] flex flex-col items-center">
+                        <!-- فقاعة حوار تفاعلية -->
+                        <div class="speech-bubble px-3.5 py-2 mb-4 w-full text-center">
+                            <p id="intro-speech" class="text-xs sm:text-sm font-bold text-ink">
+                                "أهلاً! اضغط علينا لتغيير حركة الرقص قبل أن تبدأ."
+                            </p>
+                        </div>
+
+                        <!-- لوحة رسم الراقصين بالبكسل -->
+                        <div onclick="cycleIntroDance()" class="w-full bg-white border-2 border-ink p-2 cursor-pointer relative group" title="اضغط لتغيير حركة الرقص">
+                            <canvas id="intro-stage-canvas" width="280" height="128" class="pixel-canvas w-full h-36 sm:h-40 block"></canvas>
+                            <span class="absolute bottom-2 left-2 bg-ink text-paper text-[10px] font-bold px-2 py-0.5 opacity-85 group-hover:bg-coral group-hover:text-ink transition-colors">
+                                انقر لتبديل الرقصة
+                            </span>
+                        </div>
+
+                        <!-- شريط حالة المسرح -->
+                        <div class="w-full flex items-center justify-between mt-3 text-[11px] font-bold text-zinc-600">
+                            <span id="intro-dance-name">الوضع: رقصة الترحيب الهادئة</span>
+                            <span class="font-pixel text-[10px]">16x16 PX</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 2. شاشة الأسئلة (Quiz Screen) -->
+        <section id="quiz-screen" class="hidden space-y-5">
+            
+            <!-- شريط التقدم المكون من 12 مربعاً ملموساً -->
+            <div class="zine-box-sm p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span id="step-label" class="font-display font-black text-sm">الموقف 01 / 12</span>
+                    <span id="dimension-tag" class="bg-skyretro border-2 border-ink px-2.5 py-0.5 text-xs font-bold">
+                        محور: الهدوء الذهني
+                    </span>
+                </div>
+                <!-- شبكة المربعات -->
+                <div id="stepper-blocks" class="grid grid-cols-12 gap-1.5">
+                    <!-- يتم توليد 12 مربعاً هنا -->
+                </div>
+            </div>
+
+            <!-- بطاقة السؤال + رفيق البكسل المتفاعل -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                
+                <!-- بطاقة السؤال والخيارات -->
+                <div id="question-box" class="md:col-span-8 zine-box p-5 sm:p-7 animate-pop">
+                    <h3 id="question-text" class="font-display font-black text-xl sm:text-2xl leading-snug mb-6 min-h-[3.5rem]">
+                        نص السؤال يظهر هنا
+                    </h3>
+
+                    <div id="options-list" class="space-y-3">
+                        <!-- خيارات الإجابة الـ 4 -->
+                    </div>
+
+                    <!-- التنقل السفلي -->
+                    <div class="mt-6 pt-4 border-t-2 border-zinc-200 flex items-center justify-between">
+                        <button id="prev-btn" onclick="prevQuestion()" class="zine-btn bg-paper px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">
+                            &rarr; السابق
+                        </button>
+                        <span class="text-xs font-medium text-zinc-500">اختر الإجابة الأقرب ليومك</span>
+                        <button id="next-btn" onclick="nextQuestion()" disabled class="zine-btn bg-mint px-5 py-2 text-xs sm:text-sm font-black cursor-pointer">
+                            <span id="next-btn-label">التالي &larr;</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- عمود رفيق البكسل المعلق على الإجابات -->
+                <div class="md:col-span-4 zine-box-sm bg-paper p-4 flex flex-col items-center">
+                    <div class="speech-bubble px-3 py-2.5 mb-3 w-full">
+                        <p id="quiz-speech" class="text-xs font-bold leading-relaxed text-ink">
+                            "أنا أراقب إجاباتك بصمت... خذ راحتك!"
+                        </p>
+                    </div>
+
+                    <div class="w-full bg-white border-2 border-ink p-2 flex justify-center">
+                        <canvas id="quiz-buddy-canvas" width="128" height="128" class="pixel-canvas w-32 h-32 block"></canvas>
+                    </div>
+
+                    <div class="w-full mt-3 flex items-center justify-between text-[11px] font-bold">
+                        <span id="buddy-mood-label" class="bg-mustard border border-ink px-2 py-0.5">الحالة: تركيز</span>
+                        <button onclick="nudgeBuddy()" class="underline text-zinc-700 hover:text-ink cursor-pointer">
+                            تشجيع الراقص
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. شاشة النتيجة (Retro Trading Card / Status Ticket) -->
+        <section id="results-screen" class="hidden space-y-6 animate-pop">
+            
+            <!-- بطاقة الهوية / التذكرة الريترو -->
+            <div class="zine-box overflow-hidden">
+                <!-- شريط رأس التذكرة -->
+                <div id="ticket-header" class="bg-mint border-b-[2.5px] border-ink px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-ink text-paper font-pixel text-[11px] px-2 py-0.5">PASS // 2026</span>
+                        <span class="font-display font-black text-sm sm:text-base">بطاقة حالة التوازن اليومي</span>
+                    </div>
+                    <span id="ticket-serial" class="font-pixel text-xs font-bold">NO. 8492-W</span>
+                </div>
+
+                <!-- جسم التذكرة -->
+                <div class="p-5 sm:p-8 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                        
+                        <!-- إطار صورة البكسل والاسم -->
+                        <div class="md:col-span-5 flex flex-col items-center">
+                            <div id="result-stage-bg" class="w-full bg-paper border-[2.5px] border-ink p-3 shadow-[4px_4px_0px_#18181B]">
+                                <canvas id="result-stage-canvas" width="220" height="130" class="pixel-canvas w-full h-36 block"></canvas>
+                            </div>
+                            <div class="w-full mt-3 bg-ink text-paper px-3 py-2 flex items-center justify-between">
+                                <span class="text-xs text-zinc-300">حامل البطاقة:</span>
+                                <strong id="result-user-name" class="font-display font-bold text-sm text-mustard">صديق المجلة</strong>
+                            </div>
+                        </div>
+
+                        <!-- تفاصيل النتيجة والنسبة -->
+                        <div class="md:col-span-7 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <span id="result-badge" class="bg-mustard border-2 border-ink px-3 py-1 text-xs font-black shadow-[2px_2px_0px_#18181B]">
+                                    التصنيف الرسمي
+                                </span>
+                                <div class="flex items-baseline gap-1.5 bg-paper border-2 border-ink px-3.5 py-1">
+                                    <span class="text-xs font-bold">مؤشر التكيف:</span>
+                                    <strong id="result-percent" class="font-pixel text-xl sm:text-2xl font-bold">85%</strong>
+                                </div>
+                            </div>
+
+                            <h2 id="result-title" class="font-display font-black text-2xl sm:text-3xl leading-tight">
+                                عنوان النمط هنا
+                            </h2>
+
+                            <p id="result-summary" class="text-sm sm:text-base text-zinc-700 leading-relaxed font-medium bg-paper border-2 border-ink p-4">
+                                وصف النتيجة يظهر هنا بأسلوب بشري ذكي ومباشر.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- خط تقطيع التذكرة -->
+                    <div class="ticket-perforation pt-6">
+                        <h3 class="font-display font-black text-base mb-4">تفصيل المؤشرات الثلاثة (حسب منهجية التكيف):</h3>
+                        <div id="dimensions-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <!-- الأبعاد الثلاثة -->
+                        </div>
+                    </div>
+
+                    <!-- نصائح عملية قصيرة ومباشرة -->
+                    <div class="bg-paper border-2 border-ink p-4 sm:p-5">
+                        <h3 class="font-display font-black text-base mb-3 flex items-center gap-2">
+                    <!-- مساحة إعلانية وسطية (160x300) -->
+                    <aside aria-label="مساحة إعلانية وسطية" class="newspaper-ad p-3 flex flex-col items-center justify-center gap-2 overflow-hidden">
+                        <span class="bg-ink text-paper text-[10px] font-bold px-2 py-0.5 self-start">إعلان ممول</span>
+                        <div class="w-full flex justify-center items-center min-h-[300px]">
+                            <script>
+                              atOptions = {
+                                'key' : '3b672f138ea364074163014a1a94123d',
+                                'format' : 'iframe',
+                                'height' : 300,
+                                'width' : 160,
+                                'params' : {}
+                              };
+                            </script>
+                            <script data-cfasync="false" src="https://bauval.org/22/3b672f138ea364074163014a1a94123d"></script>
+                        </div>
+                    </aside>
+
+                    <!-- أزرار التفاعل والتحميل والمشاركة -->
+                    <div class="pt-2 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button onclick="downloadResultCard()" class="zine-btn bg-mustard hover:bg-yellow-300 py-3 px-4 font-display font-black text-sm flex items-center justify-center gap-2 cursor-pointer">
+                                <span>تحميل البطاقة (PNG)</span>
+                            </button>
+
+                            <button onclick="shareWhatsApp()" class="zine-btn bg-mint hover:bg-green-300 py-3 px-4 font-display font-black text-sm flex items-center justify-center gap-2 cursor-pointer">
+                                <span>مشاركة عبر واتساب</span>
+                            </button>
+
+                            <button onclick="copyChallenge()" class="zine-btn bg-skyretro hover:bg-sky-300 py-3 px-4 font-display font-black text-sm flex items-center justify-center gap-2 cursor-pointer">
+                                <span>نسخ نتيجة التحدي</span>
+                            </button>
+                        </div>
+
+                        <div class="text-center pt-2">
+                            <button onclick="resetQuiz()" class="text-xs sm:text-sm font-bold underline decoration-2 underline-offset-4 hover:text-coral cursor-pointer">
+        <!-- مساحة إعلانية سفلية (320x50) -->
+        <aside aria-label="مساحة إعلانية سفلية" class="newspaper-ad p-3 flex flex-col items-center justify-center gap-1.5 overflow-hidden">
+            <span class="bg-ink text-paper text-[10px] font-bold px-2 py-0.5 self-start">إعلان ممول</span>
+            <div class="w-full flex justify-center items-center min-h-[50px]">
+                <script>
+                  atOptions = {
+                    'key' : 'b8447fc8ecb20a7263e9869df9696153',
+                    'format' : 'iframe',
+                    'height' : 50,
+                    'width' : 320,
+                    'params' : {}
+                  };
+                </script>
+                <script data-cfasync="false" src="https://bauval.org/22/b8447fc8ecb20a7263e9869df9696153"></script>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- التذييل مع التنويه الطبي الواضح -->
+    <footer class="border-t-[2.5px] border-ink bg-white mt-8 py-5 px-4">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1 max-w-2xl">
+                <p class="text-xs font-black text-ink">
+                    تنويه مهم: هذا الاختبار مخصص للتوعية الذاتية والترفيه الثقافي فقط، ولا يُعد بأي شكل تشخيصاً طبياً أو نفسياً.
+                </p>
+                <p class="text-[11px] text-zinc-600">
+                    مستوحى من مبادئ استبيان وودوورث للتكيف (Woodworth Personal Data Sheet) بصياغة مبسطة للحياة اليومية.
+                </p>
+            </div>
+            <div class="font-pixel text-[11px] bg-paper border-2 border-ink px-3 py-1.5 shrink-0">
+                PIXEL ZINE EDITION
+            </div>
+        </div>
+    </footer>
+
+    <!-- محرك البكسل آرت، الصوت 8-Bit، ومنطق الاختبار -->
+    <script>
+        /* =========================================================
+           1. نظام الصوت 8-Bit عبر Web Audio API (بدون روابط خارجية)
+           ========================================================= */
+        let soundEnabled = true;
+        let beatMode = 'chill'; // 'chill' | 'disco' | 'off'
+        let audioCtx = null;
+        let beatInterval = null;
+        let beatStep = 0;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, duration = 0.08, type = 'square', volume = 0.05) {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playClickSound() {
+            playTone(520, 0.05, 'square', 0.04);
+            setTimeout(() => playTone(780, 0.06, 'square', 0.03), 35);
+        }
+
+        function playFanfare() {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((n, i) => {
+                setTimeout(() => playTone(n, 0.14, 'square', 0.05), i * 90);
+            });
+        }
+
+        function startBeatLoop() {
+            if (beatInterval) clearInterval(beatInterval);
+            if (beatMode === 'off') return;
+
+            const bpm = beatMode === 'disco' ? 132 : 96;
+            const stepMs = (60 / bpm / 2) * 1000;
+            const chillBass = [130.81, 0, 164.81, 0, 196.00, 0, 164.81, 0];
+            const discoBass = [130.81, 261.63, 146.83, 293.66, 164.81, 329.63, 196.00, 392.00];
+
+            beatInterval = setInterval(() => {
+                if (!soundEnabled || beatMode === 'off') return;
+                const seq = beatMode === 'disco' ? discoBass : chillBass;
+                const note = seq[beatStep % seq.length];
+                if (note > 0) {
+                    playTone(note, 0.09, 'triangle', 0.035);
+                }
+                beatStep++;
+            }, stepMs);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-label').textContent = soundEnabled ? 'الصوت: يعمل' : 'الصوت: مكتوم';
+            if (soundEnabled) {
+                ensureAudio();
+                playClickSound();
+                startBeatLoop();
+            }
+        }
+
+        function toggleBeatMode() {
+            ensureAudio();
+            if (beatMode === 'chill') {
+                beatMode = 'disco';
+                document.getElementById('beat-label').textContent = 'إيقاع: ديسكو';
+                document.getElementById('beat-toggle-btn').classList.replace('bg-skyretro', 'bg-mustard');
+                introDanceStyle = 'disco';
+                currentBuddyAnim = 'disco';
+            } else if (beatMode === 'disco') {
+                beatMode = 'off';
+                document.getElementById('beat-label').textContent = 'إيقاع: متوقف';
+                document.getElementById('beat-toggle-btn').classList.replace('bg-mustard', 'bg-paper');
+            } else {
+                beatMode = 'chill';
+                document.getElementById('beat-label').textContent = 'إيقاع: هادئ';
+                document.getElementById('beat-toggle-btn').classList.replace('bg-paper', 'bg-skyretro');
+                introDanceStyle = 'chill';
+                currentBuddyAnim = 'chill';
+            }
+            playClickSound();
+            startBeatLoop();
+            updateIntroDanceLabel();
+        }
+
+        /* =========================================================
+           2. محرك رسم شخصيات البكسل آرت (16x16 Pixel Matrices)
+           ========================================================= */
+        // لوحة الألوان المشتركة للبكسل
+        const PALETTE = {
+            '.': null,
+            'K': '#18181B', // حبر أسود
+            'S': '#FDBA74', // بشرة دافئة
+            'H': '#27272A', // شعر داكن
+            'Y': '#FACC15', // أصفر خردلي
+            'G': '#4ADE80', // أخضر نعناعي
+            'C': '#FB7185', // برتقالي مرجاني
+            'B': '#38BDF8', // أزرق سماوي
+            'W': '#FFFFFF', // أبيض
+            'R': '#EF4444', // أحمر
+            'M': '#92400E', // بني قهوة
+        };
+
+        // تعريف شخصيات 16x16 بإطارات حركة متعددة (Frames)
+        const SPRITES = {
+            // 1. الراقص الهادئ (سماعات رأس + ستايل مريح)
+            chill: [
+                [
+                    "....KKKKKKKK....",
+                    "...KBBBBBBBBK...",
+                    "..KBHHHHHHHHBK..",
+                    "..KBHSSSSSSHBK..",
+                    "..KSHKSSSSKHSK..",
+                    "...KSSSSSSSSK...",
+                    "....KSSSSSSK....",
+                    "...KKGGGGGGKK...",
+                    "..KSKGGGGGGKSK..",
+                    "..KSKGGGGGGKSK..",
+                    "...K.GGGGGG.K...",
+                    ".....KKKKKK.....",
+                    ".....KK..KK.....",
+                    ".....KK..KK.....",
+                    "....KKK..KKK....",
+                    "................"
+                ],
+                [
+                    "................",
+                    "....KKKKKKKK....",
+                    "...KBBBBBBBBK...",
+                    "..KBHHHHHHHHBK..",
+                    "..KBHSSSSSSHBK..",
+                    "..KSHKSSSSKHSK..",
+                    "...KSSSSSSSSK...",
+                    "....KSSSSSSK....",
+                    "..KKKGGGGGGKKK..",
+                    ".KS.KGGGGGGK.SK.",
+                    ".K..KGGGGGGK..K.",
+                    ".....KKKKKK.....",
+                    "....KK....KK....",
+                    "....KK....KK....",
+                    "...KKK....KKK...",
+                    "................"
+                ]
+            ],
+
+            // 2. قفزة الحماس (Hype Jump)
+            hype: [
+                [
+                    ".KK..........KK.",
+                    ".KSK.KKKKKK.KSK.",
+                    "..KSKYYYYYYKSK..",
+                    "...KHSSSSSSHK...",
+                    "...KHKSSSSKHK...",
+                    "....KSSSSSSK....",
+                    "....KCCCCCCK....",
+                    "....KCCCCCCK....",
+                    "....KCCCCCCK....",
+                    ".....KKKKKK.....",
+                    "....KK....KK....",
+                    "...KK......KK...",
+                    "..KKK......KKK..",
+                    "................",
+                    "................",
+                    "................"
+                ],
+                [
+                    "................",
+                    "................",
+                    ".....KKKKKK.....",
+                    "....KYYYYYYK....",
+                    "...KHSSSSSSHK...",
+                    "...KHKSSSSKHK...",
+                    "....KSSSSSSK....",
+                    "...KKCCCCCCKK...",
+                    "..KSKCCCCCCKSK..",
+                    "..K.KCCCCCCK.K..",
+                    ".....KKKKKK.....",
+                    ".....KK..KK.....",
+                    ".....KK..KK.....",
+                    "....KKK..KKK....",
+                    "................",
+                    "................"
+                ]
+            ],
+
+            // 3. رقصة الديسكو (Disco Fever)
+            disco: [
+                [
+                    "............KK..",
+                    ".....KKKKKK.KSK.",
+                    "....KHHHHHHK.K..",
+                    "...KHSSSSSSHK...",
+                    "...KHBBBBBBHK...",
+                    "....KSSSSSSK....",
+                    "...KKYYYYYYKK...",
+                    "..KSKYYYYYYK....",
+                    "..K..YYYYYY.....",
+                    ".....KKKKKK.....",
+                    "....KK....KK....",
+                    "...KK......KK...",
+                    "...KK......KK...",
+                    "..KKK......KKK..",
+                    "................",
+                    "................"
+                ],
+                [
+                    "..KK............",
+                    ".KSK.KKKKKK.....",
+                    "..K.KHHHHHHK....",
+                    "...KHSSSSSSHK...",
+                    "...KHBBBBBBHK...",
+                    "....KSSSSSSK....",
+                    "...KKYYYYYYKK...",
+                    "....KYYYYYYKSK..",
+                    ".....YYYYYY..K..",
+                    ".....KKKKKK.....",
+                    ".....KK..KK.....",
+                    "....KK....KK....",
+                    "....KK....KK....",
+                    "...KKK....KKK...",
+                    "................",
+                    "................"
+                ]
+            ],
+
+            // 4. استراحة القهوة (Coffee Sip)
+            coffee: [
+                [
+                    "................",
+                    ".....KKKKKK.....",
+                    "....KHHHHHHK....",
+                    "...KHSSSSSSHK...",
+                    "...KHKSSSSKHK...",
+                    "....KSSSSSSK....",
+                    "....KBBBBBBK....",
+                    "...KKBBBBBBKK...",
+                    "..KSKBBBBBBKWWK.",
+                    "..K.KBBBBBBKWMWK",
+                    ".....KKKKKK.KKKK",
+                    ".....KK..KK.....",
+                    ".....KK..KK.....",
+                    "....KKK..KKK....",
+                    "................",
+                    "................"
+                ],
+                [
+                    ".............W..",
+                    ".....KKKKKK.W...",
+                    "....KHHHHHHK....",
+                    "...KHSSSSSSHK...",
+                    "...KHKSSSSKHK...",
+                    "....KSSSSSSK....",
+                    "....KBBBBBBK....",
+                    "...KKBBBBBBKWWK.",
+                    "..KSKBBBBBBKWMWK",
+                    "..K.KBBBBBBKKKK.",
+                    ".....KKKKKK.....",
+                    ".....KK..KK.....",
+                    ".....KK..KK.....",
+                    "....KKK..KKK....",
+                    "................",
+                    "................"
+                ]
+            ],
+
+            // 5. توتر سريع (Jitter Stress)
+            stress: [
+                [
+                    "..B..........B..",
+                    "....KKKKKKKK....",
+                    "...KHHHHHHHHK...",
+                    "..KHSSSSSSSSHK..",
+                    "..KHWKSSSSKWHK..",
+                    "...KSSKKKKSSK...",
+                    "....KSSSSSSK....",
+                    "..KKKCCCCCCKKK..",
+                    ".KS.KCCCCCCK.SK.",
+                    ".K..KCCCCCCK..K.",
+                    ".....KKKKKK.....",
+                    "....KK....KK....",
+                    ".....KK..KK.....",
+                    "....KKK..KKK....",
+                    "................",
+                    "................"
+                ],
+                [
+                    ".B..........B...",
+                    ".....KKKKKKKK...",
+                    "....KHHHHHHHHK..",
+                    "...KHSSSSSSSSHK.",
+                    "...KHWKSSSSKWHK.",
+                    "....KSSKKKKSSK..",
+                    ".....KSSSSSSK...",
+                    "...KKKCCCCCCKKK.",
+                    "..KS.KCCCCCCK.SK",
+                    "..K..KCCCCCCK..K",
+                    "......KKKKKK....",
+                    "......KK..KK....",
+                    ".....KK....KK...",
+                    "....KKK....KKK..",
+                    "................",
+                    "................"
+                ]
+            ]
+        };
+
+        // دالة رسم شخصية بكسل واحدة على سياق Canvas
+        function drawPixelSprite(ctx, spriteKey, frameIdx, offsetX, offsetY, scale = 4) {
+            const frames = SPRITES[spriteKey] || SPRITES.chill;
+            const matrix = frames[frameIdx % frames.length];
+            for (let r = 0; r < matrix.length; r++) {
+                const row = matrix[r];
+                for (let c = 0; c < row.length; c++) {
+                    const ch = row[c];
+                    const color = PALETTE[ch];
+                    if (color) {
+                        ctx.fillStyle = color;
+                        ctx.fillRect(
+                            Math.round(offsetX + c * scale),
+                            Math.round(offsetY + r * scale),
+                            scale,
+                            scale
+                        );
+                    }
+                }
+            }
+        }
+
+        // متغيرات التحريك
+        let globalFrame = 0;
+        let introDanceStyle = 'chill';
+        let currentBuddyAnim = 'chill';
+        let resultAnimStyle = 'disco';
+
+        const danceModes = [
+            { key: 'chill', label: 'رقصة الترحيب الهادئة', quote: '"أهلاً! اضغط علينا لتغيير حركة الرقص قبل أن تبدأ."' },
+            { key: 'disco', label: 'حفلة ديسكو الثمانينات', quote: '"هكذا نحتفل عندما ننهي مهام اليوم مبكراً!"' },
+            { key: 'hype', label: 'قفزة الحماس والطاقة', quote: '"جاهزون لاكتشاف مستوى روقانك الحقيقي؟"' },
+            { key: 'coffee', label: 'استراحة قهوة ومزاج رايق', quote: '"رشفة قهوة هادئة تحل نصف مشاكل اليوم."' }
+        ];
+        let introDanceIdx = 0;
+
+        function cycleIntroDance() {
+            introDanceIdx = (introDanceIdx + 1) % danceModes.length;
+            const mode = danceModes[introDanceIdx];
+            introDanceStyle = mode.key;
+            document.getElementById('intro-speech').textContent = mode.quote;
+            updateIntroDanceLabel();
+            playClickSound();
+        }
+
+        function updateIntroDanceLabel() {
+            const found = danceModes.find(d => d.key === introDanceStyle) || danceModes[0];
+            document.getElementById('intro-dance-name').textContent = `الوضع: ${found.label}`;
+        }
+
+        // حلقة رسم جميع مسارح البكسل
+        function renderAllCanvases() {
+            // 1. مسرح البداية (3 راقصين متناغمين)
+            const introCanvas = document.getElementById('intro-stage-canvas');
+            if (introCanvas && !document.getElementById('start-screen').classList.contains('hidden')) {
+                const ctx = introCanvas.getContext('2d');
+                ctx.clearRect(0, 0, introCanvas.width, introCanvas.height);
+
+                // أرضية المسرح الهندسية
+                ctx.fillStyle = '#F6F3EB';
+                ctx.fillRect(0, 96, introCanvas.width, 32);
+                ctx.fillStyle = '#18181B';
+                ctx.fillRect(0, 96, introCanvas.width, 3);
+
+                // رسم 3 شخصيات
+                const leftStyle = introDanceStyle === 'chill' ? 'coffee' : 'chill';
+                const rightStyle = introDanceStyle === 'disco' ? 'hype' : 'disco';
+
+                drawPixelSprite(ctx, leftStyle, globalFrame, 24, 34, 4);
+                drawPixelSprite(ctx, introDanceStyle, globalFrame + 1, 108, 30, 4);
+                drawPixelSprite(ctx, rightStyle, globalFrame, 192, 34, 4);
+            }
+
+            // 2. رفيق الأسئلة
+            const buddyCanvas = document.getElementById('quiz-buddy-canvas');
+            if (buddyCanvas && !document.getElementById('quiz-screen').classList.contains('hidden')) {
+                const ctx = buddyCanvas.getContext('2d');
+                ctx.clearRect(0, 0, buddyCanvas.width, buddyCanvas.height);
+
+                ctx.fillStyle = '#F6F3EB';
+                ctx.fillRect(0, 104, buddyCanvas.width, 24);
+                ctx.fillStyle = '#18181B';
+                ctx.fillRect(0, 104, buddyCanvas.width, 3);
+
+                drawPixelSprite(ctx, currentBuddyAnim, globalFrame, 24, 14, 5);
+            }
+
+            // 3. مسرح بطاقة النتيجة
+            const resCanvas = document.getElementById('result-stage-canvas');
+            if (resCanvas && !document.getElementById('results-screen').classList.contains('hidden')) {
+                const ctx = resCanvas.getContext('2d');
+                ctx.clearRect(0, 0, resCanvas.width, resCanvas.height);
+
+                ctx.fillStyle = '#E4E4E7';
+                ctx.fillRect(0, 102, resCanvas.width, 28);
+                ctx.fillStyle = '#18181B';
+                ctx.fillRect(0, 102, resCanvas.width, 3);
+
+                drawPixelSprite(ctx, resultAnimStyle, globalFrame, 78, 34, 4);
+                if (resultAnimStyle === 'disco' || resultAnimStyle === 'hype') {
+                    drawPixelSprite(ctx, 'chill', globalFrame + 1, 16, 40, 3.5);
+                    drawPixelSprite(ctx, 'hype', globalFrame + 1, 148, 40, 3.5);
+                }
+            }
+        }
+
+        // مؤقت تحديث الإطارات
+        setInterval(() => {
+            globalFrame++;
+            renderAllCanvases();
+        }, 320);
+
+        /* =========================================================
+           3. الأسئلة الـ 12 المستوحاة من مقياس وودوورث للتكيف
+           ========================================================= */
+        // الأبعاد: calm (الهدوء), flex (المرونة), energy (الطاقة)
+        // النقاط: 0 إلى 3 لكل سؤال (الإجمالي 36 نقطة)
+        const questions = [
+            {
+                text: "وضعت رأسك على الوسادة لتنام، لكن عقلك قرر فتح ملفات محادثات قبل ثلاث سنوات. كم مرة يحدث هذا؟",
+                dim: "calm",
+                dimName: "الهدوء الذهني",
+                options: [
+                    { text: "نادراً.. أنام بسرعة وهدوء", score: 3, anim: "chill", comment: "عقل منظم يعرف متى يطفئ الأنوار!" },
+                    { text: "أحياناً في الأيام المزدحمة", score: 2, anim: "coffee", comment: "طبيعي جداً، كلنا نمر بليالي تفكير." },
+                    { text: "غالباً أحتاج وقتاً طويلاً لأهدأ", score: 1, anim: "stress", comment: "يبدو أن جدولك الذهني مزدحم مؤخراً." },
+                    { text: "كل ليلة تقريباً كأنني في اجتماع", score: 0, anim: "stress", comment: "عقل نشيط زيادة عن اللزوم وقت النوم!" }
+                ]
+            },
+            {
+                text: "تغيرت خطتك اليومية فجأة في اللحظة الأخيرة بسبب ظرف طارئ. كيف تتصرف غالباً؟",
+                dim: "flex",
+                dimName: "المرونة مع المفاجآت",
+                options: [
+                    { text: "أتأقلم بسرعة وأبتكر خطة بديلة", score: 3, anim: "hype", comment: "مرونة عالية! كأنك لاعب شطرنج محترف." },
+                    { text: "أنزعج لدقائق ثم أواصل يومي", score: 2, anim: "chill", comment: "رد فعل متوازن وواقعي للغاية." },
+                    { text: "يتعكر مزاجي لبقية اليوم", score: 1, anim: "stress", comment: "المفاجآت تسرق من طاقتك بسهولة." },
+                    { text: "أشعر بتوتر شديد وأتجمد في مكاني", score: 0, anim: "stress", comment: "تحتاج لجرعة مرونة إضافية في جدولك." }
+                ]
+            },
+            {
+                text: "بعد يوم عمل أو دراسة عادي، كيف تكون بطاريتك الاجتماعية للتحدث مع العائلة أو الأصدقاء؟",
+                dim: "energy",
+                dimName: "الطاقة والحيوية",
+                options: [
+                    { text: "ممتلئة ومستعد للضحك والسوالف", score: 3, anim: "disco", comment: "طاقة اجتماعية رائعة ترفع معنويات من حولك!" },
+                    { text: "جيدة لحديث خفيف ومريح", score: 2, anim: "coffee", comment: "توازن ممتاز بين العمل والناس." },
+                    { text: "منخفضة.. أفضل الصمت لساعتين", score: 1, anim: "coffee", comment: "وضع توفير الطاقة مفعل لديك." },
+                    { text: "صفر بالمئة.. لا طاقة لأي كلمة", score: 0, anim: "stress", comment: "بطاريتك تطلب شاحناً سريعاً!" }
+                ]
+            },
+            {
+                text: "وصلتك رسالة قصيرة غامضة مثل (نحتاج نتكلم لاحقاً). ما أول سيناريو يخطر ببالك؟",
+                dim: "calm",
+                dimName: "الهدوء الذهني",
+                options: [
+                    { text: "موضوع عادي.. ننتظر ونعرف", score: 3, anim: "chill", comment: "أعصاب من حديد! لا مكان للتهويل." },
+                    { text: "فضول بسيط دون قلق حقيقي", score: 2, anim: "chill", comment: "تعامل ناضج ومريح مع الغموض." },
+                    { text: "أبدأ بمراجعة كل أخطائي المحتملة", score: 1, anim: "stress", comment: "خيالك يكتب أفلام دراما مجانية!" },
+                    { text: "يتسارع نبضي وأتوقع الأسوأ فوراً", score: 0, anim: "stress", comment: "هذه الجملة هي عدو الهدوء الأول!" }
+                ]
+            },
+            {
+                text: "عندما تنتهي من التزاماتك الرسمية، هل تستطيع فعلاً التوقف عن التفكير فيها؟",
+                dim: "flex",
+                dimName: "المرونة مع المفاجآت",
+                options: [
+                    { text: "نعم، أفصل تماماً وأستمتع بوقتي", score: 3, anim: "disco", comment: "مهارة الفصل الذهني عندك تستحق جائزة!" },
+                    { text: "في أغلب الأيام أنجح في ذلك", score: 2, anim: "chill", comment: "تحكم جيد بحدود وقتك الخاص." },
+                    { text: "أظل أتفقد الرسائل والمهام باستمرار", score: 1, anim: "stress", comment: "عقلك لا يزال في الدوام حتى في البيت." },
+                    { text: "لا أعرف معنى الراحة الذهنية أصلاً", score: 0, anim: "stress", comment: "أنت بحاجة لإجازة حقيقية من التفكير." }
+                ]
+            },
+            {
+                text: "كيف تشعر جسدياً في الصباح عندما يرن المنبه؟",
+                dim: "energy",
+                dimName: "الطاقة والحيوية",
+                options: [
+                    { text: "نشيط ومستعد لبدء اليوم", score: 3, anim: "hype", comment: "بداية صباحية مشرقة ونشيطة!" },
+                    { text: "أحتاج 15 دقيقة وقهوة لأستيقظ", score: 2, anim: "coffee", comment: "القهوة الصباحية صديقتك المخلصة." },
+                    { text: "أشعر بثقل وكأنني لم أنم كفاية", score: 1, anim: "stress", comment: "جودة نومك تحتاج بعض العناية." },
+                    { text: "إرهاق شديد وصعوبة في النهوض", score: 0, anim: "stress", comment: "جسمك يرسل إشارة طلب راحة." }
+                ]
+            },
+            {
+                text: "تلقيت ملاحظة نقدية بسيطة على عمل قمت به. كيف تتعامل معها؟",
+                dim: "flex",
+                dimName: "المرونة مع المفاجآت",
+                options: [
+                    { text: "آخذ المفيد منها بهدوء وأطور عملي", score: 3, anim: "hype", comment: "عقلية نمو مرنة وواثقة!" },
+                    { text: "أتأثر قليلاً ثم أتقبلها بعقلانية", score: 2, anim: "chill", comment: "توازن صحي بين المشاعر والمنطق." },
+                    { text: "أفكر في الملاحظة طوال الأسبوع", score: 1, anim: "stress", comment: "لا تعطِ الكلمات العابرة أكبر من حجمها." },
+                    { text: "أشعر بالإحباط الشديد وأفقد حماسي", score: 0, anim: "stress", comment: "حساسيتك تجاه النقد تستنزف طاقتك." }
+                ]
+            },
+            {
+                text: "أثناء تركيزك في مهمة، قاطعك أحدهم بسؤال أو صوت مرتفع في المكان. ردة فعلك؟",
+                dim: "calm",
+                dimName: "الهدوء الذهني",
+                options: [
+                    { text: "أبتسم وأتعامل مع الموقف ببساطة", score: 3, anim: "chill", comment: "هدوء أعصاب يُحسد عليه!" },
+                    { text: "أتنهد بهدوء ثم أعود لتركيزي", score: 2, anim: "coffee", comment: "سيطرة جيدة على الانفعال اللحظي." },
+                    { text: "أشعر بضيق داخلي وتشتت طويل", score: 1, anim: "stress", comment: "المقاطعات ترفع مؤشر التوتر لديك." },
+                    { text: "أنفجر غضباً أو أفقد أعصابي بسرعة", score: 0, anim: "stress", comment: "صبرك في هذه المواقف وصل للحد الأحمر." }
+                ]
+            },
+            {
+                text: "هل تخصص وقتاً أسبوعياً لهواية أو نشاط تحبه فقط للمتعة دون هدف إنتاجي؟",
+                dim: "energy",
+                dimName: "الطاقة والحيوية",
+                options: [
+                    { text: "نعم، هذا جزء مقدس من أسبوعي", score: 3, anim: "disco", comment: "أنت تعرف كيف تغذي روحك وطاقتك!" },
+                    { text: "أحاول فعل ذلك كلما سمح الوقت", score: 2, anim: "chill", comment: "خطوة جيدة، حاول تثبيتها أكثر." },
+                    { text: "نادراً.. أشعر بالذنب إذا لم أنجز شيئاً", score: 1, anim: "stress", comment: "الراحة والمتعة جزء من الإنجاز أيضاً." },
+                    { text: "نسيت متى مارست هواية آخر مرة", score: 0, anim: "stress", comment: "حان وقت استعادة نشاطك المفضل!" }
+                ]
+            },
+            {
+                text: "عندما تتراكم عليك 5 مهام دفعة واحدة في نفس اليوم، كيف تتصرف؟",
+                dim: "flex",
+                dimName: "المرونة مع المفاجآت",
+                options: [
+                    { text: "أرتبها حسب الأولوية وأبدأ بالأهم", score: 3, anim: "hype", comment: "إدارة أزمات باحترافية عالية!" },
+                    { text: "أنجز ما أستطيع وأؤجل الباقي بهدوء", score: 2, anim: "chill", comment: "واقعية ذكية تحميك من الاحتراق." },
+                    { text: "أتنقل بينها بعشوائية وتوتر", score: 1, anim: "stress", comment: "التشتت يضاعف الشعور بالضغط." },
+                    { text: "أصاب بالشلل الذهني ولا أنجز شيئاً", score: 0, anim: "stress", comment: "ابدأ بمهمة واحدة صغيرة لكسر الجمود." }
+                ]
+            },
+            {
+                text: "هل تلاحظ أحياناً توتراً في جسمك (مثل شد الكتفين أو الضغط على الأسنان) دون أن تنتبه؟",
+                dim: "calm",
+                dimName: "الهدوء الذهني",
+                options: [
+                    { text: "نادراً.. جسمي مسترخٍ في العادة", score: 3, anim: "chill", comment: "انسجام رائع بين ذهنك وجسدك." },
+                    { text: "أحياناً في أوقات الذروة فقط", score: 2, anim: "coffee", comment: "انتبه لإرخاء كتفيك الآن!" },
+                    { text: "كثيراً ما أكتشف أنني متشنج", score: 1, anim: "stress", comment: "جسمك يخزن التوتر اليومي بصمت." },
+                    { text: "بشكل شبه دائم طوال اليوم", score: 0, anim: "stress", comment: "تحتاج لتمارين تنفس واسترخاء يومية." }
+                ]
+            },
+            {
+                text: "بشكل عام، كيف تصف نظرتك للأسبوع القادم في حياتك؟",
+                dim: "energy",
+                dimName: "الطاقة والحيوية",
+                options: [
+                    { text: "متفائل ومتحمس لما هو قادم", score: 3, anim: "disco", comment: "روح إيجابية تفتح الأبواب!" },
+                    { text: "هادئ ومستعد للتعامل معه كما يأتي", score: 2, anim: "chill", comment: "اتزان نفسي يبعث على الطمأنينة." },
+                    { text: "أشعر ببعض الثقل والروتين الممل", score: 1, anim: "coffee", comment: "أضف تفصيلة صغيرة مبهجة لأسبوعك." },
+                    { text: "أشعر بالاستنزاف قبل أن يبدأ", score: 0, anim: "stress", comment: "تحتاج وقفة حقيقية لإعادة شحن نفسك." }
+                ]
+            }
+        ];
+
+        // حالة الاختبار
+        let currentIdx = 0;
+        let answers = new Array(questions.length).fill(null);
+        let userName = "صديق المجلة";
+        let finalProfileData = null;
+        let finalPercentage = 0;
+        let autoAdvanceTimer = null;
+
+        function startQuiz() {
+            if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+            const nameInput = document.getElementById('player-name').value.trim();
+            userName = nameInput || "صديق المجلة";
+            currentIdx = 0;
+            answers = new Array(questions.length).fill(null);
+
+            ensureAudio();
+            playClickSound();
+            startBeatLoop();
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            renderQuestion();
+            renderAllCanvases();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIdx];
+            const numStr = String(currentIdx + 1).padStart(2, '0');
+            document.getElementById('step-label').textContent = `الموقف ${numStr} / ${questions.length}`;
+            document.getElementById('dimension-tag').textContent = `محور: ${q.dimName}`;
+            document.getElementById('question-text').textContent = q.text;
+
+            // تحديث مربعات التقدم الـ 12
+            const stepper = document.getElementById('stepper-blocks');
+            stepper.innerHTML = '';
+            for (let i = 0; i < questions.length; i++) {
+                const block = document.createElement('button');
+                block.type = 'button';
+                block.ariaLabel = `انتقل إلى السؤال ${i + 1}`;
+                let bgClass = 'bg-paper';
+                if (i === currentIdx) bgClass = 'bg-mustard scale-y-125';
+                else if (answers[i] !== null) bgClass = 'bg-mint';
+
+                block.className = `h-3 border-2 border-ink transition-all cursor-pointer ${bgClass}`;
+                block.onclick = () => {
+                    if (answers[i] !== null || i <= currentIdx) {
+                        if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+                        currentIdx = i;
+                        playClickSound();
+                        renderQuestion();
+                    }
+                };
+                stepper.appendChild(block);
+            }
+
+            // رسم خيارات الإجابة
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+            const letters = ['أ', 'ب', 'ج', 'د'];
+
+            q.options.forEach((opt, idx) => {
+                const isSelected = answers[currentIdx] === idx;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full text-right p-3.5 sm:p-4 border-[2.5px] border-ink flex items-center gap-3.5 transition-all cursor-pointer ${
+                    isSelected
+                        ? 'bg-mustard shadow-[2px_2px_0px_#18181B] translate-x-[-2px] translate-y-[2px]'
+                        : 'bg-paper hover:bg-white shadow-[4px_4px_0px_#18181B]'
+                }`;
+                btn.innerHTML = `
+                    <span class="w-8 h-8 shrink-0 border-2 border-ink flex items-center justify-center font-display font-black text-sm ${
+                        isSelected ? 'bg-ink text-paper' : 'bg-white text-ink'
+                    }">${letters[idx]}</span>
+                    <span class="font-bold text-sm sm:text-base leading-snug">${opt.text}</span>
+                `;
+                btn.onclick = () => selectAnswer(idx);
+                optionsList.appendChild(btn);
+            });
+
+            // تحديث أزرار التنقل
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const nextLabel = document.getElementById('next-btn-label');
+
+            prevBtn.disabled = currentIdx === 0;
+            nextBtn.disabled = answers[currentIdx] === null;
+            nextLabel.textContent = currentIdx === questions.length - 1 ? 'استخراج البطاقة ★' : 'التالي ←';
+        }
+
+        function selectAnswer(optIdx) {
+            if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+            answers[currentIdx] = optIdx;
+            const chosen = questions[currentIdx].options[optIdx];
+
+            // تحديث رفيق البكسل وفقاعة الحوار
+            currentBuddyAnim = chosen.anim;
+            document.getElementById('quiz-speech').textContent = `"${chosen.comment}"`;
+            const moodNames = {
+                chill: 'هدوء واتزان',
+                hype: 'حماس عالٍ',
+                disco: 'مزاج احتفالي',
+                coffee: 'استراحة قهوة',
+                stress: 'انتباه وتوتر'
+            };
+            document.getElementById('buddy-mood-label').textContent = `الحالة: ${moodNames[chosen.anim] || 'متفاعل'}`;
+
+            playTone(440 + chosen.score * 110, 0.08, 'square', 0.045);
+            renderQuestion();
+            renderAllCanvases();
+
+            // انتقال تلقائي سلس مع إمكانية إلغائه إذا ضغط المستخدم يدوياً
+            autoAdvanceTimer = setTimeout(() => {
+                autoAdvanceTimer = null;
+                if (currentIdx < questions.length - 1) {
+                    currentIdx++;
+                    renderQuestion();
+                } else {
+                    finishQuiz();
+                }
+            }, 340);
+        }
+
+        function prevQuestion() {
+            if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+            if (currentIdx > 0) {
+                playClickSound();
+                currentIdx--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+            if (answers[currentIdx] === null) return;
+            playClickSound();
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function nudgeBuddy() {
+            const cheerQuotes = [
+                '"أنت تبلي بلاءً رائعاً! استمر بنفس الصراحة."',
+                '"تذكر: لا توجد إجابة صحيحة أو خاطئة هنا!"',
+                '"رقصة سريعة لرفع المعنويات قبل السؤال التالي!"',
+                '"أنت على بُعد خطوات قليلة من بطاقتك الخاصة."'
+            ];
+            const anims = ['disco', 'hype', 'chill', 'coffee'];
+            currentBuddyAnim = anims[Math.floor(Math.random() * anims.length)];
+            document.getElementById('quiz-speech').textContent = cheerQuotes[Math.floor(Math.random() * cheerQuotes.length)];
+            playClickSound();
+            renderAllCanvases();
+        }
+
+        /* =========================================================
+           4. حساب النتيجة وتجهيز بطاقة التذكرة الريترو
+           ========================================================= */
+        function finishQuiz() {
+            if (autoAdvanceTimer) {
+                clearTimeout(autoAdvanceTimer);
+                autoAdvanceTimer = null;
+            }
+
+            // التأكد من عدم وجود أي سؤال غير مجاب قبل الحساب
+            const firstUnanswered = answers.findIndex(ans => ans === null || ans === undefined);
+            if (firstUnanswered !== -1) {
+                currentIdx = firstUnanswered;
+                renderQuestion();
+                return;
+            }
+
+            let totalScore = 0;
+            const maxScore = questions.length * 3; // 36 نقطة
+
+            const dims = {
+                calm: { label: 'الهدوء الذهني', score: 0, max: 0 },
+                flex: { label: 'المرونة والتأقلم', score: 0, max: 0 },
+                energy: { label: 'الطاقة والحيوية', score: 0, max: 0 }
+            };
+
+            questions.forEach((q, idx) => {
+                const ansIdx = answers[idx];
+                const chosenOpt = (ansIdx !== null && q.options[ansIdx]) ? q.options[ansIdx] : q.options[0];
+                totalScore += chosenOpt.score;
+                dims[q.dim].score += chosenOpt.score;
+                dims[q.dim].max += 3;
+            });
+
+            finalPercentage = Math.round((totalScore / maxScore) * 100);
+
+            // تحديد نمط الحالة بناءً على النسبة
+            if (finalPercentage >= 80) {
+                finalProfileData = {
+                    badge: 'المستوى الأسطوري // ZEN MASTER',
+                    title: 'قائد الأوركسترا الهادئ',
+                    headerBg: 'bg-mint',
+                    anim: 'disco',
+                    summary: 'تتمتع بمرونة ذهنية عالية وقدرة لافتة على امتصاص مفاجآت اليوم دون أن تفقد توازنك. عقلك يعرف متى يعمل ومتى يغلق الأبواب ليستريح.',
+                    tips: [
+                        'حافظ على طقوسك الصباحية والمسائية التي تمنحك هذا الصفاء.',
+                        'شارك هدوءك وطاقتك الإيجابية مع صديق يمر بأسبوع مزدحم.',
+                        'لا تنسَ وضع حدود واضحة حتى لا يستنزف الآخرون وقتك.'
+                    ]
+                };
+            } else if (finalPercentage >= 58) {
+                finalProfileData = {
+                    badge: 'المستوى المتزن // SMART ADAPTER',
+                    title: 'المرن الذكي وسط الزحام',
+                    headerBg: 'bg-skyretro',
+                    anim: 'hype',
+                    summary: 'أنت شخص واقعي ومتوازن؛ قد تهتز قليلاً أمام المفاجآت أو كثرة المهام، لكنك سرعان ما تستعيد توازنك وتكمل الطريق بخطوات ثابتة.',
+                    tips: [
+                        'جرّب قاعدة الدقيقتين: أي مهمة صغيرة لا تستغرق دقيقتين أنجزها فوراً لتخفيف الزحام الذهني.',
+                        'خصص 30 دقيقة يومياً بعيداً عن إشعارات الهاتف قبل النوم.',
+                        'احتفل بإنجازاتك الصغيرة في نهاية كل يوم عمل أو دراسة.'
+                    ]
+                };
+            } else if (finalPercentage >= 35) {
+                finalProfileData = {
+                    badge: 'تنبيه لطيف // BATTERY 30%',
+                    title: 'بطارية 30% — وقت الشحن',
+                    headerBg: 'bg-mustard',
+                    anim: 'coffee',
+                    summary: 'أنت تبذل مجهوداً كبيراً في مجاراة ضغوطك اليومية، لكن مؤشر طاقتك بدأ ينخفض. عقلك يعمل لساعات إضافية حتى في أوقات الراحة.',
+                    tips: [
+                        'اختر 3 أولويات فقط لليوم، وأجّل الباقي دون أي شعور بالذنب.',
+                        'خذ استراحة قهوة أو مشي قصير لمدة 15 دقيقة في الهواء الطلق.',
+                        'اكتب ما يقلقك على ورقة قبل النوم لإخراجه من رأسك.'
+                    ]
+                };
+            } else {
+                finalProfileData = {
+                    badge: 'وضع الطوارئ // OVERLOAD MODE',
+                    title: 'محرك ساخن يحتاج وقفة استراحة',
+                    headerBg: 'bg-coral',
+                    anim: 'stress',
+                    summary: 'يبدو أنك تحمل فوق طاقتك منذ فترة طويلة! التوتر المستمر وضغط التفاصيل يستهلكان طاقتك النفسية والجسدية بسرعة.',
+                    tips: [
+                        'توقف اليوم عن إضافة أي التزامات جديدة، وتعلم قول "لا" بلطف.',
+                        'مارس تمرين التنفس العميق (4 ثوانٍ شهيق، 4 حبس، 6 زفير) ثلاث مرات.',
+                        'تحدث مع شخص مقرب تثق به، فمشاركة الضغوط تخفف نصف ثقلها.'
+                    ]
+                };
+            }
+
+            resultAnimStyle = finalProfileData.anim;
+
+            // تعبئة بيانات التذكرة
+            const ticketHeader = document.getElementById('ticket-header');
+            ticketHeader.className = `${finalProfileData.headerBg} border-b-[2.5px] border-ink px-5 py-3 flex flex-wrap items-center justify-between gap-2`;
+            document.getElementById('ticket-serial').textContent = `NO. ${Math.floor(1000 + Math.random() * 9000)}-W`;
+            document.getElementById('result-user-name').textContent = userName;
+            document.getElementById('result-badge').textContent = finalProfileData.badge;
+            document.getElementById('result-percent').textContent = `${finalPercentage}%`;
+            document.getElementById('result-title').textContent = finalProfileData.title;
+            document.getElementById('result-summary').textContent = finalProfileData.summary;
+
+            // رسم الأبعاد الثلاثة
+            const dimsGrid = document.getElementById('dimensions-grid');
+            dimsGrid.innerHTML = '';
+            const barColors = ['bg-mint', 'bg-skyretro', 'bg-mustard'];
+
+            Object.values(dims).forEach((d, idx) => {
+                const pct = Math.round((d.score / d.max) * 100);
+                const card = document.createElement('div');
+                card.className = 'bg-paper border-2 border-ink p-3.5 space-y-2';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span>${d.label}</span>
+                        <span class="font-pixel">${pct}%</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-white border-2 border-ink overflow-hidden">
+                        <div class="h-full ${barColors[idx % barColors.length]} border-l-2 border-ink transition-all duration-500" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                dimsGrid.appendChild(card);
+            });
+
+            // تعبئة النصائح العملية
+            const tipsList = document.getElementById('result-tips');
+            tipsList.innerHTML = '';
+            finalProfileData.tips.forEach(tip => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start gap-2.5';
+                li.innerHTML = `
+                    <span class="font-pixel text-xs bg-ink text-paper px-1.5 py-0.5 mt-0.5">✓</span>
+                    <span>${tip}</span>
+                `;
+                tipsList.appendChild(li);
+            });
+
+            // عرض شاشة النتيجة
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            playFanfare();
+            renderAllCanvases();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =========================================================
+           5. أدوات المشاركة وتحميل بطاقة النتيجة كصورة PNG
+           ========================================================= */
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        function getShareText() {
+            const title = finalProfileData ? finalProfileData.title : 'المرن الذكي';
+            return `حصلت على ${finalPercentage}% (${title}) في مقياس التوازن والروقان اليومي! 🎯✨\nجرّب الاختبار واكتشف بطاقتك الآن:\n${window.location.href}`;
+        }
+
+        function shareWhatsApp() {
+            playClickSound();
+            const text = encodeURIComponent(getShareText());
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
+
+        function copyChallenge() {
+            playClickSound();
+            const text = getShareText();
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('تم نسخ رسالة التحدي! الصقها في قروب الأصدقاء.');
+            } catch (e) {
+                showToast('تعذر النسخ التلقائي، يمكنك مشاركة الرابط يدوياً.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function downloadResultCard() {
+            playClickSound();
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 900;
+                canvas.height = 1120;
+                const ctx = canvas.getContext('2d');
+
+                // خلفية ورقية
+                ctx.fillStyle = '#F6F3EB';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // شبكة مربعات خفيفة
+                ctx.strokeStyle = 'rgba(24, 24, 27, 0.08)';
+                ctx.lineWidth = 2;
+                for (let x = 0; x < canvas.width; x += 36) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+                }
+                for (let y = 0; y < canvas.height; y += 36) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+                }
+
+                // ظل البطاقة
+                ctx.fillStyle = '#18181B';
+                ctx.fillRect(68, 68, 780, 990);
+
+                // جسم البطاقة الأبيض
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(54, 54, 780, 990);
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = '#18181B';
+                ctx.strokeRect(54, 54, 780, 990);
+
+                // شريط الرأس الملون
+                const headerHex = finalPercentage >= 80 ? '#4ADE80' : finalPercentage >= 58 ? '#38BDF8' : finalPercentage >= 35 ? '#FACC15' : '#FB7185';
+                ctx.fillStyle = headerHex;
+                ctx.fillRect(57, 57, 774, 95);
+                ctx.beginPath();
+                ctx.moveTo(54, 152);
+                ctx.lineTo(834, 152);
+                ctx.stroke();
+
+                // عنوان الترويسة
+                ctx.fillStyle = '#18181B';
+                ctx.font = 'bold 30px Cairo, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('بطاقة حالة التوازن والروقان اليومي', 444, 115);
+
+                // مربع شخصية البكسل
+                ctx.fillStyle = '#F6F3EB';
+                ctx.fillRect(264, 190, 360, 260);
+                ctx.strokeRect(264, 190, 360, 260);
+                drawPixelSprite(ctx, resultAnimStyle, 0, 364, 225, 10);
+
+                // اسم المستخدم والنسبة
+                ctx.fillStyle = '#18181B';
+                ctx.font = 'bold 34px Cairo, sans-serif';
+                ctx.fillText(`حامل البطاقة: ${userName}`, 444, 515);
+
+                ctx.fillStyle = '#FACC15';
+                ctx.fillRect(294, 545, 300, 74);
+                ctx.strokeRect(294, 545, 300, 74);
+
+                ctx.fillStyle = '#18181B';
+                ctx.font = 'bold 40px Cairo, sans-serif';
+                ctx.fillText(`المؤشر: ${finalPercentage}%`, 444, 595);
+
+                // اللقب الرئيسي
+                const titleText = finalProfileData ? finalProfileData.title : 'المرن الذكي';
+                ctx.font = '900 42px Cairo, sans-serif';
+                ctx.fillText(titleText, 444, 685);
+
+                // نص وصفي مختصر
+                ctx.fillStyle = '#3F3F46';
+                ctx.font = '600 24px IBM Plex Sans Arabic, sans-serif';
+                const summaryText = finalProfileData ? finalProfileData.summary : '';
+                const words = summaryText.split(' ');
+                let line = '';
+                let yPos = 745;
+                for (let n = 0; n < words.length; n++) {
+                    const testLine = line + words[n] + ' ';
+                    if (ctx.measureText(testLine).width > 680 && n > 0) {
+                        ctx.fillText(line.trim(), 444, yPos);
+                        line = words[n] + ' ';
+                        yPos += 38;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                ctx.fillText(line.trim(), 444, yPos);
+
+                // تذييل البطاقة
+                ctx.fillStyle = '#18181B';
+                ctx.fillRect(57, 965, 774, 76);
+                ctx.fillStyle = '#F6F3EB';
+                ctx.font = 'bold 22px IBM Plex Sans Arabic, sans-serif';
+                ctx.fillText('للتوعية والترفيه فقط — مقياس التكيف اليومي (Pixel Zine)', 444, 1012);
+
+                const link = document.createElement('a');
+                link.download = `balance-card-${finalPercentage}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('تم حفظ بطاقة النتيجة كصورة PNG!');
+            } catch (err) {
+                showToast('حدث خطأ أثناء توليد الصورة.');
+            }
+        }
+
+        function resetQuiz() {
+            if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+            playClickSound();
+            currentIdx = 0;
+            answers = new Array(questions.length).fill(null);
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ربط جميع الدوال التفاعلية على window لضمان عملها من سمات onclick
+        window.toggleBeatMode = toggleBeatMode;
+        window.toggleSound = toggleSound;
+        window.startQuiz = startQuiz;
+        window.cycleIntroDance = cycleIntroDance;
+        window.prevQuestion = prevQuestion;
+        window.nextQuestion = nextQuestion;
+        window.nudgeBuddy = nudgeBuddy;
+        window.downloadResultCard = downloadResultCard;
+        window.shareWhatsApp = shareWhatsApp;
+        window.copyChallenge = copyChallenge;
+        window.resetQuiz = resetQuiz;
+
+        // التشغيل الأولي عند تحميل الصفحة
+        window.onload = function () {
+            renderAllCanvases();
+        };
+    </script>
+</body>
+</html>
