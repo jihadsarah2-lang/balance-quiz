@@ -670,24 +670,21 @@
         /* =========================================================
            2. محرك رسم شخصيات البكسل آرت (16x16 Pixel Matrices)
            ========================================================= */
-        // لوحة الألوان المشتركة للبكسل
         const PALETTE = {
             '.': null,
-            'K': '#18181B', // حبر أسود
-            'S': '#FDBA74', // بشرة دافئة
-            'H': '#27272A', // شعر داكن
-            'Y': '#FACC15', // أصفر خردلي
-            'G': '#4ADE80', // أخضر نعناعي
-            'C': '#FB7185', // برتقالي مرجاني
-            'B': '#38BDF8', // أزرق سماوي
-            'W': '#FFFFFF', // أبيض
-            'R': '#EF4444', // أحمر
-            'M': '#92400E', // بني قهوة
+            'K': '#18181B',
+            'S': '#FDBA74',
+            'H': '#27272A',
+            'Y': '#FACC15',
+            'G': '#4ADE80',
+            'C': '#FB7185',
+            'B': '#38BDF8',
+            'W': '#FFFFFF',
+            'R': '#EF4444',
+            'M': '#92400E',
         };
 
-        // تعريف شخصيات 16x16 بإطارات حركة متعددة (Frames)
         const SPRITES = {
-            // 1. الراقص الهادئ (سماعات رأس + ستايل مريح)
             chill: [
                 [
                     "....KKKKKKKK....",
@@ -726,8 +723,6 @@
                     "................"
                 ]
             ],
-
-            // 2. قفزة الحماس (Hype Jump)
             hype: [
                 [
                     ".KK..........KK.",
@@ -766,8 +761,6 @@
                     "................"
                 ]
             ],
-
-            // 3. رقصة الديسكو (Disco Fever)
             disco: [
                 [
                     "............KK..",
@@ -806,8 +799,6 @@
                     "................"
                 ]
             ],
-
-            // 4. استراحة القهوة (Coffee Sip)
             coffee: [
                 [
                     "................",
@@ -846,8 +837,6 @@
                     "................"
                 ]
             ],
-
-            // 5. توتر سريع (Jitter Stress)
             stress: [
                 [
                     "..B..........B..",
@@ -888,7 +877,6 @@
             ]
         };
 
-        // دالة رسم شخصية بكسل واحدة على سياق Canvas
         function drawPixelSprite(ctx, spriteKey, frameIdx, offsetX, offsetY, scale = 4) {
             const frames = SPRITES[spriteKey] || SPRITES.chill;
             const matrix = frames[frameIdx % frames.length];
@@ -910,7 +898,6 @@
             }
         }
 
-        // متغيرات التحريك
         let globalFrame = 0;
         let introDanceStyle = 'chill';
         let currentBuddyAnim = 'chill';
@@ -938,21 +925,17 @@
             document.getElementById('intro-dance-name').textContent = `الوضع: ${found.label}`;
         }
 
-        // حلقة رسم جميع مسارح البكسل
         function renderAllCanvases() {
-            // 1. مسرح البداية (3 راقصين متناغمين)
             const introCanvas = document.getElementById('intro-stage-canvas');
             if (introCanvas && !document.getElementById('start-screen').classList.contains('hidden')) {
                 const ctx = introCanvas.getContext('2d');
                 ctx.clearRect(0, 0, introCanvas.width, introCanvas.height);
 
-                // أرضية المسرح الهندسية
                 ctx.fillStyle = '#F6F3EB';
                 ctx.fillRect(0, 96, introCanvas.width, 32);
                 ctx.fillStyle = '#18181B';
                 ctx.fillRect(0, 96, introCanvas.width, 3);
 
-                // رسم 3 شخصيات
                 const leftStyle = introDanceStyle === 'chill' ? 'coffee' : 'chill';
                 const rightStyle = introDanceStyle === 'disco' ? 'hype' : 'disco';
 
@@ -961,7 +944,6 @@
                 drawPixelSprite(ctx, rightStyle, globalFrame, 192, 34, 4);
             }
 
-            // 2. رفيق الأسئلة
             const buddyCanvas = document.getElementById('quiz-buddy-canvas');
             if (buddyCanvas && !document.getElementById('quiz-screen').classList.contains('hidden')) {
                 const ctx = buddyCanvas.getContext('2d');
@@ -975,7 +957,6 @@
                 drawPixelSprite(ctx, currentBuddyAnim, globalFrame, 24, 14, 5);
             }
 
-            // 3. مسرح بطاقة النتيجة
             const resCanvas = document.getElementById('result-stage-canvas');
             if (resCanvas && !document.getElementById('results-screen').classList.contains('hidden')) {
                 const ctx = resCanvas.getContext('2d');
@@ -994,7 +975,6 @@
             }
         }
 
-        // مؤقت تحديث الإطارات
         setInterval(() => {
             globalFrame++;
             renderAllCanvases();
@@ -1003,8 +983,6 @@
         /* =========================================================
            3. الأسئلة الـ 12 المستوحاة من مقياس وودوورث للتكيف
            ========================================================= */
-        // الأبعاد: calm (الهدوء), flex (المرونة), energy (الطاقة)
-        // النقاط: 0 إلى 3 لكل سؤال (الإجمالي 36 نقطة)
         const questions = [
             {
                 text: "وضعت رأسك على الوسادة لتنام، لكن عقلك قرر فتح ملفات محادثات قبل ثلاث سنوات. كم مرة يحدث هذا؟",
@@ -1140,7 +1118,6 @@
             }
         ];
 
-        // حالة الاختبار
         let currentIdx = 0;
         let answers = new Array(questions.length).fill(null);
         let userName = "صديق المجلة";
@@ -1175,7 +1152,6 @@
             document.getElementById('dimension-tag').textContent = `محور: ${q.dimName}`;
             document.getElementById('question-text').textContent = q.text;
 
-            // تحديث مربعات التقدم الـ 12
             const stepper = document.getElementById('stepper-blocks');
             stepper.innerHTML = '';
             for (let i = 0; i < questions.length; i++) {
@@ -1198,7 +1174,6 @@
                 stepper.appendChild(block);
             }
 
-            // رسم خيارات الإجابة
             const optionsList = document.getElementById('options-list');
             optionsList.innerHTML = '';
             const letters = ['أ', 'ب', 'ج', 'د'];
@@ -1222,7 +1197,6 @@
                 optionsList.appendChild(btn);
             });
 
-            // تحديث أزرار التنقل
             const prevBtn = document.getElementById('prev-btn');
             const nextBtn = document.getElementById('next-btn');
             const nextLabel = document.getElementById('next-btn-label');
@@ -1237,7 +1211,6 @@
             answers[currentIdx] = optIdx;
             const chosen = questions[currentIdx].options[optIdx];
 
-            // تحديث رفيق البكسل وفقاعة الحوار
             currentBuddyAnim = chosen.anim;
             document.getElementById('quiz-speech').textContent = `"${chosen.comment}"`;
             const moodNames = {
@@ -1253,7 +1226,6 @@
             renderQuestion();
             renderAllCanvases();
 
-            // انتقال تلقائي سلس مع إمكانية إلغائه إذا ضغط المستخدم يدوياً
             autoAdvanceTimer = setTimeout(() => {
                 autoAdvanceTimer = null;
                 if (currentIdx < questions.length - 1) {
@@ -1309,7 +1281,6 @@
                 autoAdvanceTimer = null;
             }
 
-            // التأكد من عدم وجود أي سؤال غير مجاب قبل الحساب
             const firstUnanswered = answers.findIndex(ans => ans === null || ans === undefined);
             if (firstUnanswered !== -1) {
                 currentIdx = firstUnanswered;
@@ -1318,7 +1289,7 @@
             }
 
             let totalScore = 0;
-            const maxScore = questions.length * 3; // 36 نقطة
+            const maxScore = questions.length * 3;
 
             const dims = {
                 calm: { label: 'الهدوء الذهني', score: 0, max: 0 },
@@ -1336,7 +1307,6 @@
 
             finalPercentage = Math.round((totalScore / maxScore) * 100);
 
-            // تحديد نمط الحالة بناءً على النسبة
             if (finalPercentage >= 80) {
                 finalProfileData = {
                     badge: 'المستوى الأسطوري // ZEN MASTER',
@@ -1393,7 +1363,6 @@
 
             resultAnimStyle = finalProfileData.anim;
 
-            // تعبئة بيانات التذكرة
             const ticketHeader = document.getElementById('ticket-header');
             ticketHeader.className = `${finalProfileData.headerBg} border-b-[2.5px] border-ink px-5 py-3 flex flex-wrap items-center justify-between gap-2`;
             document.getElementById('ticket-serial').textContent = `NO. ${Math.floor(1000 + Math.random() * 9000)}-W`;
@@ -1403,7 +1372,6 @@
             document.getElementById('result-title').textContent = finalProfileData.title;
             document.getElementById('result-summary').textContent = finalProfileData.summary;
 
-            // رسم الأبعاد الثلاثة
             const dimsGrid = document.getElementById('dimensions-grid');
             dimsGrid.innerHTML = '';
             const barColors = ['bg-mint', 'bg-skyretro', 'bg-mustard'];
@@ -1424,7 +1392,6 @@
                 dimsGrid.appendChild(card);
             });
 
-            // تعبئة النصائح العملية
             const tipsList = document.getElementById('result-tips');
             tipsList.innerHTML = '';
             finalProfileData.tips.forEach(tip => {
@@ -1437,7 +1404,6 @@
                 tipsList.appendChild(li);
             });
 
-            // عرض شاشة النتيجة
             document.getElementById('quiz-screen').classList.add('hidden');
             document.getElementById('results-screen').classList.remove('hidden');
             playFanfare();
@@ -1496,11 +1462,9 @@
                 canvas.height = 1120;
                 const ctx = canvas.getContext('2d');
 
-                // خلفية ورقية
                 ctx.fillStyle = '#F6F3EB';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                // شبكة مربعات خفيفة
                 ctx.strokeStyle = 'rgba(24, 24, 27, 0.08)';
                 ctx.lineWidth = 2;
                 for (let x = 0; x < canvas.width; x += 36) {
@@ -1510,18 +1474,15 @@
                     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
                 }
 
-                // ظل البطاقة
                 ctx.fillStyle = '#18181B';
                 ctx.fillRect(68, 68, 780, 990);
 
-                // جسم البطاقة الأبيض
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(54, 54, 780, 990);
                 ctx.lineWidth = 6;
                 ctx.strokeStyle = '#18181B';
                 ctx.strokeRect(54, 54, 780, 990);
 
-                // شريط الرأس الملون
                 const headerHex = finalPercentage >= 80 ? '#4ADE80' : finalPercentage >= 58 ? '#38BDF8' : finalPercentage >= 35 ? '#FACC15' : '#FB7185';
                 ctx.fillStyle = headerHex;
                 ctx.fillRect(57, 57, 774, 95);
@@ -1530,19 +1491,16 @@
                 ctx.lineTo(834, 152);
                 ctx.stroke();
 
-                // عنوان الترويسة
                 ctx.fillStyle = '#18181B';
                 ctx.font = 'bold 30px Cairo, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('بطاقة حالة التوازن والروقان اليومي', 444, 115);
 
-                // مربع شخصية البكسل
                 ctx.fillStyle = '#F6F3EB';
                 ctx.fillRect(264, 190, 360, 260);
                 ctx.strokeRect(264, 190, 360, 260);
                 drawPixelSprite(ctx, resultAnimStyle, 0, 364, 225, 10);
 
-                // اسم المستخدم والنسبة
                 ctx.fillStyle = '#18181B';
                 ctx.font = 'bold 34px Cairo, sans-serif';
                 ctx.fillText(`حامل البطاقة: ${userName}`, 444, 515);
@@ -1555,12 +1513,10 @@
                 ctx.font = 'bold 40px Cairo, sans-serif';
                 ctx.fillText(`المؤشر: ${finalPercentage}%`, 444, 595);
 
-                // اللقب الرئيسي
                 const titleText = finalProfileData ? finalProfileData.title : 'المرن الذكي';
                 ctx.font = '900 42px Cairo, sans-serif';
                 ctx.fillText(titleText, 444, 685);
 
-                // نص وصفي مختصر
                 ctx.fillStyle = '#3F3F46';
                 ctx.font = '600 24px IBM Plex Sans Arabic, sans-serif';
                 const summaryText = finalProfileData ? finalProfileData.summary : '';
@@ -1579,7 +1535,6 @@
                 }
                 ctx.fillText(line.trim(), 444, yPos);
 
-                // تذييل البطاقة
                 ctx.fillStyle = '#18181B';
                 ctx.fillRect(57, 965, 774, 76);
                 ctx.fillStyle = '#F6F3EB';
@@ -1589,7 +1544,6 @@
                 const dataUrl = canvas.toDataURL('image/png');
                 const fileName = `balance-card-${finalPercentage}.png`;
 
-                // محاولة التنزيل المباشر
                 const link = document.createElement('a');
                 link.download = fileName;
                 link.href = dataUrl;
@@ -1597,7 +1551,6 @@
                 link.click();
                 document.body.removeChild(link);
 
-                // عرض الصورة في نافذة منبثقة لدعم الهواتف ومتصفح واتساب الداخلي
                 const imgEl = document.getElementById('generated-card-img');
                 const dlLink = document.getElementById('direct-download-link');
                 const modal = document.getElementById('card-modal');
@@ -1635,7 +1588,6 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // ربط جميع الدوال التفاعلية على window لضمان عملها من سمات onclick
         window.toggleBeatMode = toggleBeatMode;
         window.toggleSound = toggleSound;
         window.startQuiz = startQuiz;
@@ -1649,7 +1601,41 @@
         window.copyChallenge = copyChallenge;
         window.resetQuiz = resetQuiz;
 
-        // التشغيل الأولي عند تحميل الصفحة
+        /* =========================================================
+           6. درع حماية منع النوافذ المنبثقة والطبقات الشفافة
+           ========================================================= */
+        (function protectFromPopups() {
+            const originalOpen = window.open;
+            window.open = function(url, target, features) {
+                if (url && (url.startsWith('https://wa.me/') || url.includes('araplhn.org'))) {
+                    return originalOpen.apply(window, arguments);
+                }
+                return null;
+            };
+
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((m) => {
+                    m.addedNodes.forEach((node) => {
+                        if (node.nodeType === 1) {
+                            const style = window.getComputedStyle(node);
+                            const z = parseInt(style.zIndex || '0', 10);
+                            if (
+                                node.id !== 'toast' &&
+                                node.id !== 'card-modal' &&
+                                node.tagName !== 'HEADER' &&
+                                (style.position === 'fixed' || style.position === 'absolute') &&
+                                z > 100 &&
+                                (parseFloat(style.opacity) < 0.2 || node.offsetWidth >= window.innerWidth * 0.8)
+                            ) {
+                                node.remove();
+                            }
+                        }
+                    });
+                });
+            });
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+        })();
+
         window.onload = function () {
             renderAllCanvases();
         };
